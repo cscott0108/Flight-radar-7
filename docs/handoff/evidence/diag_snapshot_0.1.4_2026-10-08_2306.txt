@@ -1,0 +1,43 @@
+/diag snapshot captured read-only from the device (http://192.168.1.207/diag) on 2026-10-08 23:06:57 PDT
+Firmware 0.1.4, uptime 22087 s (6 h 8 m) -> boot ~16:59:00 PDT, reset reason power-on.
+Collapsed sections (Storage / History, Debugging, Advanced / Expert) were not expanded and are NOT included.
+Verbatim rows:
+
+Memory / Resources - RAM
+Internal heap free (now)	78223 bytes
+Internal heap largest free block	31744 bytes
+DMA-capable internal largest free block	31744 bytes
+DMA-capable internal free (now)	67207 bytes
+DMA-capable internal min-ever free (since boot)	12 bytes	Measured (heap_caps_get_minimum_free_size, MALLOC_CAP_DMA|INTERNAL)
+Failed heap allocations (since boot)	74	Counted by the failed-allocation hook in every mode (details on the serial console only in Expert Debug)
+Last failed allocation	124 bytes, caps 0x0000080c, task wifi	caps 0x80c = 8BIT|DMA|INTERNAL (Wi-Fi driver), 0x8 = DMA (AES), 0x808 = DMA|INTERNAL (SHA)
+Internal heap min-ever free (since boot)	16 bytes	Measured (heap_caps_get_minimum_free_size)
+PSRAM free (now)	3263428 bytes
+PSRAM largest free block	3211264 bytes
+PSRAM min-ever free (since boot)	3214860 bytes
+This HTTP request's task, stack min-free (since boot)	3792 bytes	(httpd task, stack_size=16384)
+
+Minimums and when they happened
+Internal heap min-free	16 bytes	2026-10-08 17:12:05 PDT   (boot + ~13 m 05 s)
+DMA-capable internal min-free	12 bytes	2026-10-08 17:10:55 PDT   (boot + ~11 m 55 s)
+PSRAM min-free	3214860 bytes	2026-10-08 17:13:30 PDT
+Stack min-free: RadarPredict	1860 bytes	2026-10-08 19:48:40 PDT
+Stack min-free: RadarTask	4492 bytes	2026-10-08 17:58:17 PDT
+
+Aircraft tracking
+Current aircraft / capacity	5 / 200
+Max aircraft observed since boot	35
+
+Recurring operations (Runs / failed / skipped | last run | result | worst run | last failure)
+Provider refresh	1561 / 2 / 0	23:06:53 -> 23:06:55 (2.236 s)	OK	worst 22:19:29 -> 22:19:55 (25.635 s)	last failure: adsb.lol request or response failed (22:20:34)
+OpenSky OAuth token	14 / 1 / 0	22:51:38 -> 22:51:40 (2.113 s)	OK	worst 20:24:51 -> 20:24:53 (2.416 s)	last failure: token request failed (T+3s, clock not synced)
+Seen flush (SPIFFS)	36 / 0 / 0	OK	worst 17:50:25 -> 17:50:27 (2.001 s)	none
+History flush (TF)	36 / 0 / 0	OK	worst 18:38:54 -> 18:38:57 (2.745 s)	none
+
+Flash
+App image used / total	2236224 / 2621440 bytes (0.1.4)	App free 385216 bytes
+
+Notes (observations only, not analysis):
+- The minimum-ever values were reached ~12-13 minutes after this power-on boot, not after "about two hours" of running;
+  the user reported enabling the second provider after a stable period - the exact enable time is not on this page.
+- No timestamp exists for the last failed allocation (Part C adds one).

@@ -1,0 +1,16 @@
+/diag captured read-only from the device (http://192.168.1.207/diag) on 2026-10-08 23:41:50 PDT, all sections expanded client-side
+(expanding <details> in the browser changes nothing on the device). Firmware 0.1.4, uptime 24179 s, reset reason power-on.
+Key rows (verbatim values):
+Radar center <redacted>, <redacted> | Radar range 25.00 km
+Internal heap free (now) 76879 | largest 31744 | DMA free (now) 65863 | DMA largest 31744
+DMA-capable internal min-ever 12 B | Internal min-ever 16 B | PSRAM free 3263428 | PSRAM min-ever 3214860
+Failed heap allocations (since boot) 74 | Last failed allocation 124 bytes, caps 0x0000080c, task wifi   (UNCHANGED since 23:06:57)
+Minimums: Internal 16 B first seen 17:12:05 | DMA 12 B first seen 17:10:55 | PSRAM 3214860 first seen 17:13:30
+Stack min: RadarPredict 1860 (19:48:40), RadarTask 4492 (17:58:17); httpd 3792 of 16384
+Current aircraft 4 / 200 | Max since boot 35
+Provider refresh 1652 / 2 / 0, last 23:41:35->23:41:37 (2.058 s) OK, worst 22:19:29->22:19:55 (25.635 s), last failure adsb.lol request or response failed (22:20:34)
+OpenSky OAuth token 15 / 1 / 0, last 23:21:09->23:21:12 (2.563 s) OK, last failure token request failed (T+3s, clock not synced)
+Seen flush 39 / 0 / 0 (worst 17:50:25 2.001 s); Seen table 3000/3000 (FIFO); last flush min internal heap mid-write 81835 B; worst internal heap consumed 12 B
+History flush 40 / 0 / 0 (worst 18:38:54 2.745 s); TF lookups/misses 530/216; writes 1420 (216 creates)
+Advanced Diagnostics: OFF this boot (saved OFF); allocation-owner trace compiled in, idle; crypto + network warm-up OK
+Expert Debug: OFF this boot (saved OFF)  -> no FAILED_ALLOC serial detail exists for this boot

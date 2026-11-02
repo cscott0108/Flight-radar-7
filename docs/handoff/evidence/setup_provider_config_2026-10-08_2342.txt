@@ -1,0 +1,8 @@
+Setup page (http://192.168.1.207/) read-only GET on 2026-10-08 ~23:42 PDT, firmware 0.1.4; form field values read client-side, nothing submitted.
+latitude=<redacted> longitude=<redacted> range=25 (km)
+p_osky=on int_osky=25 (s) | p_adsb=on int_adsb=5 (s)   -> both providers enabled
+low_threshold=10 low_interval=45 (quiet-traffic slowdown: effective >= 45 s while the merged list has < 10 aircraft)
+daynight_enabled=on day_interval=20 night_interval=30 (effective >= 20 s by day, >= 30 s by night)
+=> effective cadence (main.c GetEffectivePollIntervalSecondsFor = max of the three): adsb.lol 20 s by day / 30 s by night / 45 s quiet;
+   OpenSky 25 s by day / 30 s by night / 45 s quiet. Interval counts from the END of the previous poll of that provider.
+Not available anywhere on the device: when p_adsb was switched on (NVS stores no timestamp).

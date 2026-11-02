@@ -1,0 +1,7 @@
+sizeof(cJSON)=64 (host x86-64; 40 B on the 32-bit ESP32-S3)
+OpenSky states/all     5 ac | json    765 B | allocs   176 (nodes    98) | live at peak, 32-bit:   4136 B requested, ~  5192 B heap | largest single  64 B | live after Delete 0
+OpenSky states/all    20 ac | json   2980 B | allocs   686 (nodes   383) | live at peak, 32-bit:  16136 B requested, ~ 20252 B heap | largest single  64 B | live after Delete 0
+OpenSky states/all    35 ac | json   5190 B | allocs  1196 (nodes   668) | live at peak, 32-bit:  28136 B requested, ~ 35312 B heap | largest single  64 B | live after Delete 0
+adsb.lol v2/point      5 ac | json   3392 B | allocs   735 (nodes   258) | live at peak, 32-bit:  12533 B requested, ~ 16943 B heap | largest single  64 B | live after Delete 0
+adsb.lol v2/point     20 ac | json  12743 B | allocs  2750 (nodes   963) | live at peak, 32-bit:  46850 B requested, ~ 63350 B heap | largest single  64 B | live after Delete 0
+adsb.lol v2/point     35 ac | json  22120 B | allocs  4765 (nodes  1668) | live at peak, 32-bit:  81170 B requested, ~109760 B heap | largest single  64 B | live after Delete 0
