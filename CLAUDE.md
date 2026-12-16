@@ -9,7 +9,9 @@ user-facing; `PROJECT_STATE.md` is a short status/pointer file (keep it short).
 
 ## 🛠️ Build & Run Commands
 *   **Install Dependencies:** install **ESP-IDF v6.1** (target `esp32s3`), then in each shell `. $IDF_PATH/export.sh`
-    (Windows: ESP-IDF PowerShell/CMD or the VS Code ESP-IDF extension). Component deps are declared in
+    (Windows: ESP-IDF PowerShell/CMD or the VS Code ESP-IDF extension; on this PC v6.1 is at `C:\esp\v6.1\esp-idf`, activated by
+    `. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1`). The board is on `COM4` (CH340). Flash with `idf.py -p COM4 app-flash`
+    (app partition only: NVS settings, SPIFFS and the TF card are untouched). Component deps are declared in
     `src/main/idf_component.yml` (lvgl 8.x, esp_lcd_touch_gt911, espressif/cjson) and resolved by the IDF component
     manager (`src/dependencies.lock`); LVGL/touch are vendored in `src/components/`. Host tests need `gcc` and
     `python3` (optional: `node` for the clock-script test, Playwright/Chromium for the sticky-header test; both are
@@ -20,7 +22,8 @@ user-facing; `PROJECT_STATE.md` is a short status/pointer file (keep it short).
     `http://192.168.4.1`.
 *   **Build Project:** `cd src && idf.py build` (clean: `rm -rf build && idf.py build`; size: `idf.py size`).
     The only expected warning is the unused `touch_gt911_reset` in the vendored GT911 driver.
-*   **Run Tests:** from the repo root: `sh host_tests/run.sh` (or `bash`). Off-device suite under ASan/UBSan (+TSAN for
+*   **Run Tests:** from the repo root: `sh host_tests/run.sh` (or `bash`). On this Windows PC there is no host gcc: run it in WSL
+    Ubuntu as `setarch -R sh host_tests/run.sh` (without `setarch -R`, TSAN aborts on the WSL kernel). Off-device suite under ASan/UBSan (+TSAN for
     concurrency tests) with ESP-IDF stubbed in `host_tests/stubs`; must end with `ALL HOST TESTS PASSED`.
     Work dir is `/tmp/ht`. It also checks line endings and runs strict `-Werror` compiles.
 
@@ -78,8 +81,11 @@ user-facing; `PROJECT_STATE.md` is a short status/pointer file (keep it short).
       results from what needs the physical device.
 
 ## 📝 Ongoing Migration Context & Status
-*   **Current Goal:** moved from a claude.ai chat/Cowork session to Claude Code. The tree in this package is
-    **0.1.9** (`src/VERSION` = `0.1.9`), the final of three separately built releases:
+*   **Current state (2026-12-16):** `src/VERSION` = `0.1.10` (touch-controls switch, black screen at 0% idle dim, I2C scan
+    log), built, host-tested and flashed to the user's device (DIS08070H **V3.0**). 0.1.9 had been running on the device for
+    weeks before that; its image is backed up in `..\Flight-radar-7-backups\0.1.9-device\` (write at 0x10000 to revert).
+    Touch does not work on this unit because of a flex/connector fault (GT911 absent on I2C; see the compact file).
+*   **History:** moved from a claude.ai chat/Cowork session to Claude Code with **0.1.9**, the final of three separately built releases:
     0.1.7 diagnostics export (`/diag?fmt=txt|json`), 0.1.8 optional console-log capture to TF + log management on
     `/diag`, 0.1.9 provider-diagnostics parity (adsb.lol request/heap/failure detail, per-stage parse counts, Raw
     samples, `/diag` "Provider last poll"). All three: clean ESP-IDF build + full host suite passed;

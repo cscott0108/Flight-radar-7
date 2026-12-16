@@ -22,6 +22,10 @@
  *    when the key is missing), 1 = Rotated 180 degrees). The display itself is
  *    switched by lvgl_port_set_rotation_180(); this module only stores the
  *    choice, and only after the display switch succeeded.
+ *  - Touch controls on the device screen (0.1.10, key "touchui", u8: 0 = hidden (default, also when
+ *    the key is missing), 1 = shown). Hides the touch-only widgets (range < > buttons, Edit
+ *    coordinates, Show labels switch, settings gear) for units whose touch panel does not work.
+ *    Display only: the touch driver stays initialised and the WebUI settings are unaffected.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -53,6 +57,9 @@ bool UiPrefs_SetClockVisible(bool visible);
  * changes the in-RAM value only if the write succeeded (false = not saved). */
 bool UiPrefs_ScreenRot180(void);
 bool UiPrefs_SetScreenRot180(bool rotated);
+/* 0.1.10 device-screen touch controls visibility (default false = hidden). */
+bool UiPrefs_TouchControlsVisible(void);
+bool UiPrefs_SetTouchControlsVisible(bool visible);
 /* Monotonic counter bumped by every change (radar redraw / label restyle checks). */
 uint32_t UiPrefs_Revision(void);
 

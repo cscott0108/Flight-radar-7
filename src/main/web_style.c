@@ -335,11 +335,22 @@ esp_err_t WebStyle_SendFeatureControls(httpd_req_t *req)
         "<option value='1'%s>12-hour</option><option value='2'%s>24-hour</option></select></label>"
         "<small>The format is kept while the clock is hidden and is also used by the WebUI clock. "
         "Hiding the clock does not change time keeping, time zone or DST.</small>"
-        "</fieldset><button type='submit'>Save features</button></form>",
+        "</fieldset>",
         mode == NORTH_REF_AUTO ? " selected" : "", mode == NORTH_REF_MAGNETIC ? " selected" : "",
         mode == NORTH_REF_TRUE ? " selected" : "", resolved,
         (unsigned)(UiPrefs_RadarAccentRgb() & 0xFFFFFFu), (unsigned)(UiPrefs_WebAccentRgb() & 0xFFFFFFu),
         UiPrefs_ClockVisible() ? " checked" : "", cf != UI_CLOCK_24H ? " selected" : "", cf == UI_CLOCK_24H ? " selected" : "");
+    if (n <= 0 || n >= (int)sizeof(buf) || httpd_resp_send_chunk(req, buf, n) != ESP_OK)
+        return ESP_FAIL;
+    /* 0.1.10: touch-only widgets on the device screen (t_form marks this fieldset, so an older form
+     * without it leaves the setting unchanged). */
+    n = snprintf(buf, sizeof(buf),
+        "<fieldset><legend>Touch controls (device screen)</legend><input type='hidden' name='t_form' value='1'>"
+        "<label><input type='checkbox' name='touchui' value='1'%s> Show touch controls on the device screen</label>"
+        "<small>Range &lt; &gt; buttons, Edit coordinates, Show labels switch and the settings gear. Off by default "
+        "for units whose touch panel does not work; every setting stays available here. Display only: touch input "
+        "is not disabled.</small></fieldset><button type='submit'>Save features</button></form>",
+        UiPrefs_TouchControlsVisible() ? " checked" : "");
     if (n <= 0 || n >= (int)sizeof(buf))
         return ESP_FAIL;
     return httpd_resp_send_chunk(req, buf, n);
@@ -435,6 +446,8 @@ static esp_err_t FeaturesPost(httpd_req_t *req)
         }
         if (clockForm)
             ok = UiPrefs_SetClockVisible(HasKey(body, "clockshow")) && ok;
+        if (HasKey(body, "t_form")) /* 0.1.10 */
+            ok = UiPrefs_SetTouchControlsVisible(HasKey(body, "touchui")) && ok;
         if (s_appearanceHook)
             s_appearanceHook(); /* radar redraw (rotation / accent) even while frozen */
     }

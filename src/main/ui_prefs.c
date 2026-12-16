@@ -15,6 +15,7 @@ static _Atomic uint32_t s_rev = 1;
 static _Atomic uint32_t s_screenRot = 0; /* 0.1.2: 0 Normal, 1 Rotated 180 */
 static _Atomic uint32_t s_clockShow = 1;  /* 0.1.6: device clock shown */
 static _Atomic uint32_t s_legacyOff = 0;  /* NVS still holds the pre-0.1.6 clockfmt 0 ("Off") */
+static _Atomic uint32_t s_touchUi = 0;    /* 0.1.10: touch controls hidden by default */
 
 static bool LoadU32(nvs_handle_t h, const char *key, uint32_t *v)
 {
@@ -44,6 +45,10 @@ void UiPrefs_Init(void)
         atomic_store(&s_clockShow, legacyOff ? 0u : 1u); /* missing / invalid: as before 0.1.6 */
     if (nvs_get_u8(h, "screenrot", &c) == ESP_OK && c <= 1u) /* other values: Normal */
         atomic_store(&s_screenRot, c);
+    if (nvs_get_u8(h, "touchui", &c) == ESP_OK && c <= 1u)
+        atomic_store(&s_touchUi, c);
+    else
+        atomic_store(&s_touchUi, 0u); /* missing / invalid: hidden */
     nvs_close(h);
     atomic_fetch_add(&s_rev, 1u);
 }
@@ -125,6 +130,13 @@ bool UiPrefs_SetScreenRot180(bool rotated)
         return false; /* not saved: keep the old value */
     atomic_store(&s_screenRot, v);
     return true;
+}
+
+bool UiPrefs_TouchControlsVisible(void) { return atomic_load(&s_touchUi) != 0u; }
+
+bool UiPrefs_SetTouchControlsVisible(bool visible)
+{
+    return SetValue(&s_touchUi, "touchui", visible ? 1u : 0u, true);
 }
 
 static int Hex(char c)

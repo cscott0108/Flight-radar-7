@@ -576,10 +576,92 @@ static void ApplyDeviceClock(lv_obj_t *label, char *shown, size_t shownCap, int6
 }
 /* HOSTTEST:END devclock */
 
+/* 0.1.10: on-screen range label, always the same radarRangeKm the radar filters and draws with.
+ * "< 25 km >" while the touch controls are shown (the arrows mirror the < > buttons beside it),
+ * plain "25 km" while they are hidden. Callers hold the LVGL lock. */
+static void SetRangeLabelText(void)
+{
+    char rangeBuf[24];
+
+    if (!ui_Label29)
+        return;
+    if (UiPrefs_TouchControlsVisible())
+        snprintf(rangeBuf, sizeof(rangeBuf), "< %.0f km >", (double)radarRangeKm);
+    else
+        snprintf(rangeBuf, sizeof(rangeBuf), "%.0f km", (double)radarRangeKm);
+    lv_label_set_text(ui_Label29, rangeBuf);
+}
+
+/* 0.1.10: the touch-only widgets follow Setup's "Show touch controls" (default hidden, for units
+ * whose touch panel does not work). LV_OBJ_FLAG_HIDDEN only: the touch driver, the widgets' event
+ * handlers and the settings they change are untouched. Compare-only, so LVGL is called once per
+ * change; a save from Setup applies on the next UI pass, no reboot. Callers hold the LVGL lock. */
+static void UpdateTouchControlsUI(void)
+{
+    static int shown = -1;
+    const bool visible = UiPrefs_TouchControlsVisible();
+
+    if ((int)visible == shown)
+        return;
+
+    lv_obj_t *const controls[] = { ui_ButtonLeft, ui_ButtonRight, ui_Button3, ui_ContainerCard8, ui_Button1 };
+    for (size_t i = 0; i < sizeof(controls) / sizeof(controls[0]); i++)
+    {
+        if (!controls[i])
+            continue;
+        if (visible)
+            lv_obj_clear_flag(controls[i], LV_OBJ_FLAG_HIDDEN);
+        else
+            lv_obj_add_flag(controls[i], LV_OBJ_FLAG_HIDDEN);
+    }
+    shown = visible;
+    SetRangeLabelText();
+}
+
+/* 0.1.10: while the backlight is fully off (display idle with an idle-dim level of 0%) a black
+ * full-screen object on LVGL's top layer covers the frozen radar, so the unlit panel holds a uniform
+ * black image for hours instead of the last radar frame (avoids LCD image retention; the RGB panel
+ * itself cannot be powered down on this board: no DISP pin). LVGL repaints once when it appears or
+ * disappears and nothing in between. Created on first use (a few hundred bytes). Callers hold the
+ * LVGL lock. */
+static lv_obj_t *screenOffCover = NULL;
+
+static void UpdateScreenOffUI(void)
+{
+    const bool off = Radar_IsDisplayIdle() && radarIdleDimPercent == 0;
+
+    if (!screenOffCover)
+    {
+        if (!off)
+            return;
+        screenOffCover = lv_obj_create(lv_layer_top());
+        if (!screenOffCover)
+            return;
+        lv_obj_remove_style_all(screenOffCover);
+        lv_obj_set_size(screenOffCover, lv_pct(100), lv_pct(100));
+        lv_obj_set_style_bg_color(screenOffCover, lv_color_black(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(screenOffCover, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_clear_flag(screenOffCover, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(screenOffCover, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (off == !lv_obj_has_flag(screenOffCover, LV_OBJ_FLAG_HIDDEN))
+        return;
+    if (off)
+        lv_obj_clear_flag(screenOffCover, LV_OBJ_FLAG_HIDDEN);
+    else
+        lv_obj_add_flag(screenOffCover, LV_OBJ_FLAG_HIDDEN);
+    ESP_LOGI("RADAR", "Screen %s (backlight 0%%, black cover %s)", off ? "off" : "on", off ? "shown" : "removed");
+}
+
 /* 0.0.32: device clock (system time, configured zone/DST via time_util, format
- * from Setup) and the version / uptime line. Callers hold the LVGL lock. */
+ * from Setup) and the version / uptime line. Callers hold the LVGL lock.
+ * 0.1.10: also the touch-controls visibility and the screen-off cover; they run here (every 250 ms
+ * UI pass, LVGL lock held) rather than in RadarPredictTick itself, whose body is a host-test fragment. */
 static void UpdateStatusBarUI(void)
 {
+    UpdateTouchControlsUI();
+    UpdateScreenOffUI();
+
     static char shownClock[24] = "?";
     static uint32_t shownUpMin = UINT32_MAX;
     if (clockUiLabel)
@@ -664,20 +746,11 @@ void setUICoords()
             uic_LabelCoords,
             buf);
 
-        // On-screen range label: always the same radarRangeKm the radar
-        // filters and draws with (ui_Label29 used to be a fixed placeholder).
-        if (ui_Label29)
-        {
-            char rangeBuf[24];
-            snprintf(
-                rangeBuf,
-                sizeof(rangeBuf),
-                "< %.0f km >",
-                (double)radarRangeKm);
-            lv_label_set_text(
-                ui_Label29,
-                rangeBuf);
-        }
+        // On-screen range label (0.1.10: format follows the touch-controls
+        // setting, see SetRangeLabelText). Applying the controls here too
+        // means boot hides them before the first UI pass.
+        UpdateTouchControlsUI();
+        SetRangeLabelText();
 
         if (showAircraftLabels)
             lv_obj_add_state(ui_Switch3, LV_STATE_CHECKED);
