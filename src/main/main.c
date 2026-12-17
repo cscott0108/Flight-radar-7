@@ -596,6 +596,14 @@ static void SetRangeLabelText(void)
  * whose touch panel does not work). LV_OBJ_FLAG_HIDDEN only: the touch driver, the widgets' event
  * handlers and the settings they change are untouched. Compare-only, so LVGL is called once per
  * change; a save from Setup applies on the next UI pass, no reboot. Callers hold the LVGL lock. */
+/* 0.1.10: the version / uptime label sits left of the settings gear; with the touch controls hidden
+ * the gear is gone, so the label moves into the bottom-right corner. Callers hold the LVGL lock. */
+static void AlignBuildLabel(void)
+{
+    if (buildUiLabel)
+        lv_obj_align(buildUiLabel, LV_ALIGN_RIGHT_MID, UiPrefs_TouchControlsVisible() ? -55 : -10, 0);
+}
+
 static void UpdateTouchControlsUI(void)
 {
     static int shown = -1;
@@ -616,6 +624,7 @@ static void UpdateTouchControlsUI(void)
     }
     shown = visible;
     SetRangeLabelText();
+    AlignBuildLabel();
 }
 
 /* 0.1.10: while the backlight is fully off (display idle with an idle-dim level of 0%) a black
@@ -2805,7 +2814,7 @@ void app_main()
         lv_label_set_text_static(clockUiLabel, "");
         lv_obj_clear_flag(clockUiLabel, LV_OBJ_FLAG_CLICKABLE);
         buildUiLabel = lv_label_create(uic_PanelBottom);
-        lv_obj_align(buildUiLabel, LV_ALIGN_RIGHT_MID, -55, 0);
+        AlignBuildLabel();
         lv_obj_set_style_text_font(buildUiLabel, &lv_font_montserrat_12, LV_PART_MAIN);
         lv_obj_set_style_text_color(buildUiLabel, lv_color_hex(0x9AA3AB), LV_PART_MAIN);
         lv_obj_set_style_text_align(buildUiLabel, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
