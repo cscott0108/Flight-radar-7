@@ -51,6 +51,28 @@ void waveshare_esp32_s3_touch_reset()
     //esp_rom_delay_us(200 * 1000);
 }
 
+/* 0.1.10: log every address that ACKs on the shared I2C bus once at boot, before the GT911 probe.
+ * On this DIS08070H V3.0 the GT911 (0x5D/0x14) intermittently disappears while the board's PCA9557
+ * expander (0x18) always answers; resetting the GT911 through the expander did not bring it back, so
+ * the cause is the touch flex / connector (logs 2026-12-16). One line makes that visible at once.
+ * Probes only (no register writes); 50 ms timeout per address. */
+static void touch_i2c_scan_log(void)
+{
+    char found[128];
+    int len = 0;
+    int count = 0;
+
+    found[0] = '\0';
+    for (uint16_t addr = 0x08; addr < 0x78; addr++) {
+        if (i2c_master_probe(gI2CBus, addr, 50) == ESP_OK) {
+            count++;
+            if (len < (int)sizeof(found) - 6)
+                len += snprintf(found + len, sizeof(found) - len, " 0x%02X", addr);
+        }
+    }
+    ESP_LOGI(TAG, "I2C bus scan: %d device(s):%s", count, count ? found : " none");
+}
+
 #endif
 
 // Initialize RGB LCD
@@ -131,6 +153,7 @@ esp_err_t waveshare_esp32_s3_rgb_lcd_init()
     //gpio_init(); // Initialize GPIO pins
     ESP_LOGI(TAG, "Initialize Touch LCD"); // Log touch LCD initialization
     waveshare_esp32_s3_touch_reset(); // Reset the touch panel
+    touch_i2c_scan_log(); /* 0.1.10 */
 
     esp_lcd_panel_io_handle_t tp_io_handle = NULL; // Declare a handle for touch panel I/O
     esp_lcd_panel_io_i2c_config_t tp_io_config = ESP_LCD_TOUCH_IO_I2C_GT911_CONFIG(); // Configure I2C for GT911 touch controller
